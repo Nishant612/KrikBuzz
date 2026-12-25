@@ -2,7 +2,7 @@
 
 **Follow a simulated T20 match ball by ball, predict the next over and ask the scorebook what just happened.**
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Replay](#how-a-reconnecting-fan-gets-missed-balls) · [AI guardrails](#how-commentary-stays-true-to-the-score) · [Capacity](#what-breaks-first-at-100000-fans) · [Tests](#verification)
+[Quick start](#quick-start) · [Architecture](ARCHITECTURE.md) · [Test logins](#test-logins) · [Feature status](#feature-status) · [AI usage log](#ai-usage-log) · [Endpoints and tools](#required-endpoints-and-tool-names) · [Replay](#how-a-reconnecting-fan-gets-missed-balls) · [AI guardrails](#how-commentary-stays-true-to-the-score) · [Capacity](#what-breaks-first-at-100000-fans) · [Tests](#verification)
 
 ![Krikbuzz match centre with live score, delivery history and fan tools](docs/phase7/desktop.png)
 
@@ -35,7 +35,7 @@ pnpm install --frozen-lockfile
 node scripts/setup.mjs
 ```
 
-The setup script creates a private `.env` with random database, Redis and JWT secrets. It refuses to overwrite an existing file. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of 12–128 characters before seeding. Never commit `.env` or put credentials in `VITE_` settings.
+Start with the tracked [`.env.example`](.env.example). The setup script reads this template and creates a private `.env` with random database, Redis and JWT secrets. It refuses to overwrite an existing file. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of 12–128 characters before seeding. Never commit `.env` or put credentials in `VITE_` settings.
 
 Choose **one** infrastructure option.
 
@@ -66,7 +66,81 @@ Open [localhost:5173](http://localhost:5173). Check [health](http://localhost:40
 
 **No model key is required to watch a match.** Without inference the simulator selects a factual line immediately. Fan chat requires a successful moderation check. To enable Groq, follow the [provider and quota guide](docs/AI.md). Stop the simulator and worker when idle to conserve cloud quotas.
 
+## Test logins
+
+Use a fresh **local** database for these checks. There is no shared password or pre-created public evaluator account.
+
+| Access | How to sign in | What to verify |
+| --- | --- | --- |
+| Guest | Open the match without signing in. | Check that the score advances and Ask returns a grounded answer. |
+| Fan | Choose **Sign in → Create account** or call `POST /api/auth/signup` with a display name, a unique address such as `fan@example.test` and a password you choose. Use the same credentials for login. | Predict an over, try a duplicate and confirm that the admin endpoint returns 403 with the fan token. |
+| Admin | Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your private local `.env` before running `pnpm db:seed`. Log in with that pair. | Call `POST /api/matches/demo/simulate` with the admin token and watch the feed. |
+
+The example fan address is a signup example. Seeding creates or verifies the configured administrator and never upgrades an existing fan. For automated role checks, run `pnpm test:auth` against seeded local services.
+
+## Feature status
+
+| Scope | Evidence and limits |
+| --- | --- |
+| M1–M2 · Accounts and live score | Local tests covered bearer auth, role checks, extras, wickets, score totals and recovery after restart. |
+| M3 · WebSockets | Both final 50-client runs delivered 1,050/1,050 frames including 40 replays. Maximum latency was 345 ms with the atomic writer and 418 ms with the regular writer. One earlier run during a Docker build reached 1,078 ms. Public latency is unverified. |
+| M4 · Predictions | Concurrency tests covered duplicate and late submissions. A correct bucket earns 10 points, an adjacent bucket 3, otherwise 0. |
+| M5–M6 · Chat and AI | Local tests covered throttling, abuse rejection, fallback and grounded answers. See the [AI usage log](#ai-usage-log) for live provider results. |
+| M7 · Mobile and accessibility | Nine browser tests passed on both writer paths, including keyboard focus, narrow screens, error recovery and offline reload. |
+| G1–G2 · Scaling and recaps | [Two-gateway recovery](docs/SCALING.md) was tested locally. Recaps contain the final score and two verified highlights. |
+| Bonus | Offline scorecards, voice controls and wicket alerts passed browser tests. Physical microphone and push delivery still need device checks. |
+
+The [submission report](docs/SUBMISSION.md) separates local Docker results from public verification. A sleeping host pauses the simulator.
+
+## AI usage log
+
+The 25 December 2026 check used synthetic inputs. These figures cover the three successful Groq requests only. They are not a forecast of daily usage.
+
+| Feature | Provider and model | Observed result | Reported tokens |
+| --- | --- | --- | ---: |
+| Commentary | Groq · `openai/gpt-oss-20b` | HTTP 200, line passed the delivery validator | 309 |
+| Ask the match | Groq · `openai/gpt-oss-20b` | HTTP 200, top scorer routed to `scorer` | 258 |
+| Chat moderation | Groq · `openai/gpt-oss-20b` | HTTP 200, synthetic message classified safe | 301 |
+| **Successful requests** | **Groq** | **3 validated** | **868** |
+| Backup check | Gemini · `gemini-3.1-flash-lite` | HTTP 403. The cooldown skipped the next two cases. Failover passed with mocked responses only. | — |
+
+For a new run, inspect `AI validated` and `AI unavailable` in the service logs. An admin can inspect `GET /api/admin/operations`. A Redis reservation counts an attempt before inference. A validated response confirms usable output. The provider dashboard remains the source for billing.
+
+**Development assistance.** Codex helped audit the application, implement and test the worker, fix Docker startup and keyboard focus, and prepare these documents. Local checks used synthetic fixtures for provider failures and browser device events. Secrets and real fan messages are excluded from this log.
+
+## Required endpoints and tool names
+
+Use `demo` for the match ID. Send JSON bodies with `Content-Type: application/json` and protected requests with `Authorization: Bearer <token>`.
+
+| Endpoint | Request and result |
+| --- | --- |
+| `GET /api/health` | Returns `{"status":"ok"}`. |
+| `POST /api/auth/signup` | Send `{email,password,name}`. Returns `{token,user}` for a new fan. |
+| `POST /api/auth/login` | Send `{email,password}`. Returns `{token,user}`. |
+| `GET /api/matches` | Read the score, `lastSeq` and prediction window. |
+| `GET /api/matches/:id/balls?since=<seq>` | Returns `{"balls":[...]}` in ascending order, excluding the supplied sequence. |
+| `/ws?matchId=<id>&since=<seq>` | WebSocket replay followed by live JSON events. Each delivery has `"type":"ball"` and an increasing integer `seq`. |
+| `POST /api/matches/:id/predictions` | Send `{innings,over,bucket}` before the first delivery. Valid buckets are `0-5`, `6-10` and `11+`. Requires login. |
+| `GET /api/matches/:id/leaderboard` | Read the current standings. |
+| `POST /api/matches/:id/chat` | Send `{text}` while signed in. Moderation rejects abuse with 422. The sixth message within ten seconds returns 429. |
+| `POST /api/matches/:id/ask` | Send `{question}`. The response includes `answer`, `tool`, `route`, `source`, `cycle` and `asOfSeq`. |
+| `POST /api/matches/:id/simulate` | Request a simulation step. The server requires an admin token. |
+
+The [Ask router](apps/api/src/ai/ask.ts) accepts the following [tool names](apps/api/src/ai/provider.ts) exactly. They are internal choices returned in `tool`, not additional HTTP routes.
+
+| Question or outcome | Tool names |
+| --- | --- |
+| Current score, run rate and chase | `score`, `rate`, `required` |
+| Leading batter, leading bowler and individual figures | `scorer`, `bowler`, `player` |
+| Recent deliveries, an over and boundary counts | `recent`, `over`, `boundaries` |
+| Match result, current partnership and fan standings | `result`, `partnership`, `leaderboard` |
+| No supported answer | `unsupported` |
+
+For example, “Who is the top scorer?” maps to `scorer`. “What is the weather at the stadium?” maps to `unsupported`. See the [shared route definitions](packages/shared/src/index.ts) and [full contract](docs/API_CONTRACT.md).
+
 ## Architecture
+
+See the [system diagram, data model and trade-offs](ARCHITECTURE.md).
 
 ```mermaid
 flowchart LR
