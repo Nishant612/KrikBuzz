@@ -53,52 +53,49 @@ test("signup, prediction, settlement, sign out, login, chat and grounded Ask", a
   await button(page, "Create account").click();
   await page.getByLabel("Display name").fill("Boundary Fan");
   const email = `fan-${Date.now()}@example.com`;
-const password = "Browser-test-784!";
+  const password = "Browser-test-784!";
 
-const credentials = async () => {
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-};
+  const credentials = async () => {
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(password);
+  };
+  await credentials();
   await page
-  .getByRole("dialog")
-  .getByRole("button", {
-    name: "Create fan account",
-    exact: true
-  })
-  .click();
+    .getByRole("dialog")
+    .getByRole("button", {
+      name: "Create fan account",
+      exact: true,
+    })
+    .click();
 
-// Verify that account creation succeeded.
-await expect(
-  page.getByRole("dialog")
-).not.toBeVisible({ timeout: 15000 });
+  // Verify that account creation succeeded.
+  await expect(page.getByRole("dialog")).not.toBeVisible({ timeout: 15000 });
 
-// Verify authenticated UI.
-await expect(
-  page.locator(".user-menu > button")
-).toBeVisible({ timeout: 15000 });
+  // Verify authenticated UI.
+  await expect(page.locator(".user-menu > button")).toBeVisible({
+    timeout: 15000,
+  });
 
-// Explicitly navigate to the prediction page.
-await go(page, "Predict");
+  // Explicitly navigate to the prediction page.
+  await go(page, "Predict");
 
-// Verify that the prediction option is available.
-const predictionOption = button(page, "6-10");
+  // Verify that the prediction option is available.
+  const predictionOption = button(page, "6-10");
 
-await expect(predictionOption).toBeVisible({
-  timeout: 15000
-});
+  await expect(predictionOption).toBeVisible({
+    timeout: 15000,
+  });
 
-await expect(predictionOption).toBeEnabled();
+  await expect(predictionOption).toBeEnabled();
 
-await predictionOption.click();
+  await predictionOption.click();
 
-const lockButton = button(page, "Lock prediction");
+  const lockButton = button(page, "Lock prediction");
 
-await expect(lockButton).toBeEnabled();
-await lockButton.click();
+  await expect(lockButton).toBeEnabled();
+  await lockButton.click();
 
-await expect(
-  page.getByText(/Prediction saved/)
-).toBeVisible();;
+  await expect(page.getByText(/Prediction saved/)).toBeVisible();
   await step(page, "settle");
   await expect(page.getByText(/Your rank #1/)).toBeVisible();
   await page.locator(".user-menu > button").click();
