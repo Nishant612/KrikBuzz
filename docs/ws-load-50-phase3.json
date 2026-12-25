@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-23T18:18:21.379Z",
+  "environment": "Local Node v24.19.0 / win32",
+  "clients": 50,
+  "deliveries": 21,
+  "expected": 1050,
+  "received": 1050,
+  "expectedLive": 1010,
+  "live": 1010,
+  "reconnected": 10,
+  "replayed": 40,
+  "missing": 0,
+  "duplicates": 0,
+  "outOfOrder": 0,
+  "redisNotifications": 21,
+  "redisRecovery": true,
+  "latencyMs": {
+    "min": 59.99,
+    "median": 95.03,
+    "p95": 174.9,
+    "p99": 336.85,
+    "max": 337.22
+  },
+  "withinOneSecond": true
+}

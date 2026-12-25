@@ -1,0 +1,33 @@
+{
+  "browser": "Playwright Chromium",
+  "stats": {
+    "startTime": "2026-12-23T20:14:43.064Z",
+    "duration": 33622.638999999996,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "test": "score advances over native socket, pause, resume and desktop accessibility",
+      "status": "passed",
+      "durationMs": 3902
+    },
+    {
+      "test": "signup, prediction, settlement, sign out, login, chat and grounded Ask",
+      "status": "passed",
+      "durationMs": 4084
+    },
+    {
+      "test": "unavailable API, retry, offline snapshot and reconnect",
+      "status": "passed",
+      "durationMs": 2606
+    },
+    {
+      "test": "mobile routes, keyboard, recap, scorecard and narrow widths",
+      "status": "passed",
+      "durationMs": 13919
+    }
+  ]
+}

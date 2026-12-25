@@ -1,0 +1,7 @@
+$ node --env-file=.env apps/api/test/cricket-check.mjs
+PASS eight contenders, opening no-ball lock and free-hit checkpoint
+PASS outbox failure rolls back ball, sequence and state
+PASS full match and player totals 220 home
+PASS single-use command and revoked admin
+Live intervals (s) [ 2.509416, 2.539516, 2.636695 ]
+PASS automatic restart, HTTP replay, continuous sequences and outbox 227

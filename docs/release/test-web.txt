@@ -1,0 +1,21 @@
+$ node --env-file=.env apps/api/test/browser.mjs
+[WebServer] (node:6512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:10892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\match.pw.ts:26:1 › score advances over native socket, pause, resume and desktop accessibility (8.8s)
+  ok 2 tests\match.pw.ts:48:1 › signup, prediction, settlement, sign out, login, chat and grounded Ask (10.1s)
+  ok 3 tests\match.pw.ts:91:1 › unavailable API, retry, offline snapshot and reconnect (3.7s)
+  ok 4 tests\match.pw.ts:113:1 › mobile routes, keyboard, recap, scorecard and narrow widths (32.8s)
+  ok 5 tests\pwa.pw.ts:12:1 › installed shell reloads offline, restores public card and resumes at its saved sequence (7.3s)
+  ok 6 tests\pwa.pw.ts:82:1 › voice needs explicit submission, supports edit, stop, cancel, denial and read aloud (3.0s)
+  ok 7 tests\pwa.pw.ts:120:1 › unsupported recognition leaves typed Ask available (2.2s)
+  ok 8 tests\pwa.pw.ts:131:1 › real service worker deduplicates concurrent wicket events and handles clicks (2.2s)
+  ok 9 tests\pwa.pw.ts:161:1 › permission is opt-in, alerts register and unsubscribe through the API (4.8s)
+
+  9 passed (1.5m)

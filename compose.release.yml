@@ -1,0 +1,105 @@
+name: krikbuzz-release
+x-env: &runtime
+  NODE_ENV: production
+  PORT: "4000"
+  TRUST_EDGE: "true"
+  CORS_ORIGIN: ${PUBLIC_ORIGIN:?set public origin}
+  DATABASE_URL: &db postgresql://krikbuzz_app:${RUNTIME_PASS:?required}@postgres:5432/krikbuzz
+  DIRECT_URL: *db
+  REDIS_URL: redis://:${CACHE_PASS:?required}@redis:6379
+  JWT_SECRET: ${SIGNING_SECRET:?required}
+  JWT_EXPIRES_IN: 12h
+  ADMIN_EMAIL: ${RELEASE_ADMIN_EMAIL:?required}
+  GROQ_FREE_ENABLED: ${RELEASE_GROQ_ENABLED:-false}
+  GROQ_API_KEY: ${RELEASE_GROQ_KEY:-}
+  GROQ_MODEL: openai/gpt-oss-20b
+  VAPID_PUBLIC_KEY: ${RELEASE_PUSH_PUBLIC:-}
+  VAPID_PRIVATE_KEY: ${RELEASE_PUSH_PRIVATE:-}
+  VAPID_SUBJECT: ${RELEASE_PUSH_SUBJECT:-}
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: {max-size: 10m, max-file: "3"}
+x-api: &api
+  <<: *common
+  image: krikbuzz-api:${RELEASE_TAG:-local}
+  init: true
+  stop_grace_period: 20s
+  depends_on:
+    setup: {condition: service_completed_successfully}
+  healthcheck:
+    test: ["CMD","node","-e","fetch('http://127.0.0.1:4000/api/ready').then(r=>process.exit(r.ok?0:1))"]
+    interval: 10s
+    timeout: 5s
+    retries: 8
+services:
+  postgres:
+    <<: *common
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: krikbuzz
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","krikbuzz"]
+      interval: 3s
+      retries: 20
+  redis:
+    <<: *common
+    image: redis:7-alpine
+    environment: {REDISCLI_AUTH: "${CACHE_PASS}"}
+    command: ["sh","-ec",'exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass "$$REDISCLI_AUTH"']
+    volumes: ["queue:/data"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      retries: 20
+  setup:
+    image: krikbuzz-api:${RELEASE_TAG:-local}
+    build: {context: ., target: backend}
+    volumes: ["./scripts/runtime-role.mjs:/srv/apps/api/runtime-role.mjs:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      <<: *runtime
+      DATABASE_URL: &owner postgresql://krikbuzz:${DB_PASS:?required}@postgres:5432/krikbuzz
+      DIRECT_URL: *owner
+      RUNTIME_PASS: ${RUNTIME_PASS:?required}
+      ADMIN_EMAIL: ${RELEASE_ADMIN_EMAIL:?required}
+      ADMIN_PASSWORD: ${RELEASE_ADMIN_PASSWORD:?required}
+    command: ["sh","-ec","node node_modules/prisma/build/index.js migrate deploy && node apps/api/runtime-role.mjs && node apps/api/dist/seed.js"]
+  api:
+    <<: *api
+    environment: {<<: *runtime, INSTANCE_ID: a}
+  gateway:
+    <<: *api
+    environment: {<<: *runtime, INSTANCE_ID: b}
+  worker:
+    <<: *api
+    environment: {<<: *runtime, INSTANCE_ID: jobs}
+    command: ["node","apps/api/dist/worker.js"]
+    healthcheck:
+      test: ["CMD","node","apps/api/dist/worker-health.js"]
+      interval: 20s
+      timeout: 8s
+      retries: 4
+  edge:
+    <<: *common
+    image: krikbuzz-edge:${RELEASE_TAG:-local}
+    build: {context: ., target: edge}
+    depends_on:
+      api: {condition: service_healthy}
+      gateway: {condition: service_healthy}
+    environment: {SITE_ADDRESS: "${SITE_ADDRESS:?required}"}
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:8090}:80"
+      - "${HTTPS_BIND:-127.0.0.1:8443}:443"
+    volumes: ["tls:/data","config:/config"]
+volumes:
+  data:
+  queue:
+  tls:
+  config:

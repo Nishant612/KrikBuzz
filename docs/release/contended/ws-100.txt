@@ -1,0 +1,22 @@
+$ node --env-file=.env apps/api/test/ws-load.mjs "100"
+Outage event observed on Redis: true
+{
+  timestamp: '2026-12-24T12:30:21.083Z',
+  environment: 'Local Node v24.19.0 / win32',
+  clients: 100,
+  deliveries: 21,
+  expected: 2100,
+  received: 2100,
+  expectedLive: 2020,
+  live: 2020,
+  reconnected: 20,
+  replayed: 80,
+  missing: 0,
+  duplicates: 0,
+  outOfOrder: 0,
+  redisNotifications: 30,
+  redisRecovery: true,
+  latencyMs: { min: 98.53, median: 193.23, p95: 400.15, p99: 637.11, max: 643.78 },
+  withinOneSecond: true
+}
+PASS browser adapter restored score and cursor, expired lease recovered, private fields omitted

@@ -1,0 +1,2 @@
+PASS shell, health, readiness, public routes, admin denial, synchronized sockets and ordered replay 88 93
+PASS fan denied, authenticated operations, two gateway heartbeats, worker and commentary

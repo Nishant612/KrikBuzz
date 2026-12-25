@@ -1,0 +1,25 @@
+$ node --env-file=.env apps/api/test/scale.mjs "200"
+Elected 19120 backend 6577
+PASS shared stream and Redis side events 200 clients 19120
+Elected 21948 backend 6578
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: clock skew or >1s latency 92..1873
+    at latency (file:///<repo>/apps/api/test/scale.mjs:302:5)
+    at file:///<repo>/apps/api/test/scale.mjs:328:18
+    at Array.map (<anonymous>)
+    at file:///<repo>/apps/api/test/scale.mjs:324:24
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+[ELIFECYCLE] Command failed with exit code 1.
+

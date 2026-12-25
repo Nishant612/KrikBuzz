@@ -1,0 +1,6 @@
+$ node --env-file=.env apps/api/test/chat-check.mjs
+PASS authentication, validation, AI rejection, local veto, injection, provider failures and empty history
+PASS 14 concurrent requests across two processes, 5 accepted, 9 rate limited, second fan independent, both sockets received 6 approved messages
+PASS sliding expiry freed only the oldest slot
+PASS window expiry using Redis clock
+PASS cursor history, match isolation, transactional rollback

@@ -1,0 +1,50 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "pnpm db:generate && tsc -b && pnpm --filter @krikbuzz/web build",
+    "typecheck": "tsc -b --force && tsc -p apps/api/tsconfig.test.json",
+    "lint": "eslint apps packages",
+    "test": "vitest run",
+    "check": "pnpm db:generate && pnpm lint && pnpm typecheck && pnpm test && tsc -b && pnpm --filter @krikbuzz/web build",
+    "dev": "pnpm build && node --watch --env-file=.env apps/api/dist/server.js",
+    "start": "node --env-file-if-exists=.env apps/api/dist/server.js",
+    "test:infra": "node --env-file-if-exists=.env apps/api/dist/probe.js",
+    "check:phase1": "node --env-file=.env scripts/check-phase1.mjs",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node --env-file=.env apps/api/dist/seed.js",
+    "test:auth": "node --env-file=.env apps/api/test/auth-check.mjs",
+    "simulator": "node --env-file-if-exists=.env apps/api/dist/simulator.js",
+    "test:cricket": "node --env-file=.env apps/api/test/cricket-check.mjs",
+    "test:ws": "node --env-file=.env apps/api/test/ws-load.mjs",
+    "test:predictions": "node --env-file=.env apps/api/test/predictions-check.mjs",
+    "test:chat": "node --env-file=.env apps/api/test/chat-check.mjs",
+    "check:gemini": "node --env-file=.env apps/api/dist/check-gemini.js",
+    "check:groq": "node --env-file=.env apps/api/dist/check-groq.js",
+    "worker": "node --env-file-if-exists=.env apps/api/dist/worker.js",
+    "test:ai": "node --env-file=.env apps/api/test/ai-check.mjs",
+    "web": "pnpm --filter @krikbuzz/web dev",
+    "test:web": "node --env-file=.env apps/api/test/browser.mjs",
+    "test:scale": "node --env-file=.env apps/api/test/scale.mjs",
+    "balance": "node scripts/balance.mjs",
+    "push:keys": "node apps/api/test/vapid.mjs",
+    "test:push": "node --env-file=.env apps/api/test/push-check.mjs",
+    "preview": "pnpm --filter @krikbuzz/web exec vite preview --port 4173 --strictPort"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "prisma": "^7.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^4"
+  }
+}
+

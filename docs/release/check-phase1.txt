@@ -1,0 +1,2 @@
+$ node --env-file=.env scripts/check-phase1.mjs
+Phase 1 local configuration present. Credentials were not printed.

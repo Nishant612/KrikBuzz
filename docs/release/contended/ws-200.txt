@@ -1,0 +1,47 @@
+$ node --env-file=.env apps/api/test/ws-load.mjs "200"
+Outage event observed on Redis: false
+{
+  timestamp: '2026-12-24T12:31:48.565Z',
+  environment: 'Local Node v24.19.0 / win32',
+  clients: 200,
+  deliveries: 21,
+  expected: 4200,
+  received: 4200,
+  expectedLive: 4040,
+  live: 4040,
+  reconnected: 40,
+  replayed: 160,
+  missing: 0,
+  duplicates: 0,
+  outOfOrder: 0,
+  redisNotifications: 29,
+  redisRecovery: true,
+  latencyMs: {
+    min: 95.61,
+    median: 158.65,
+    p95: 575.84,
+    p99: 1182.9,
+    max: 1186.78
+  },
+  withinOneSecond: false
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(report.withinOneSecond)
+
+    at file:///<repo>/apps/api/test/ws-load.mjs:255:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+[ELIFECYCLE] Command failed with exit code 1.
+

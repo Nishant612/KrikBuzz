@@ -1,0 +1,273 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../apps/api/src/generated"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+model Membership {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id])
+  subscriptionId String? @unique
+  planId String
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
+
+model User {
+  adminRequested Boolean @default(false)
+  membership Membership?
+  standings     Standing[]
+  id            String              @id @default(uuid()) @db.Uuid
+  email         String              @unique @db.VarChar(254)
+  name          String              @db.VarChar(80)
+  passwordHash  String
+  role          Role                @default(FAN)
+  createdAt     DateTime            @default(now()) @db.Timestamptz
+  commands      SimulationRequest[]
+  predictions   Prediction[]
+  messages      ChatMessage[]
+  subscriptions PushSubscription[]
+}
+
+model SimulationRequest {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminId     String    @db.Uuid
+  admin       User      @relation(fields: [adminId], references: [id])
+  matchId     String
+  match       Match     @relation(fields: [matchId], references: [id])
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  processedAt DateTime? @db.Timestamptz
+
+  @@index([processedAt, createdAt])
+}
+
+model Match {
+  state    Json?
+  nextTick DateTime?           @db.Timestamptz
+  id       String              @id
+  lastSeq  BigInt              @default(0)
+  cycles   MatchCycle[]
+  requests SimulationRequest[]
+  messages ChatMessage[]
+}
+
+model Team {
+  id      Int          @id @default(autoincrement())
+  name    String       @unique
+  players Player[]
+  home    MatchCycle[] @relation("home")
+  away    MatchCycle[] @relation("away")
+}
+
+model Player {
+  slot    Int?
+  id      Int            @id @default(autoincrement())
+  name    String
+  teamId  Int
+  team    Team           @relation(fields: [teamId], references: [id])
+  batting BattingStats[]
+  bowling BowlingStats[]
+
+  @@unique([teamId, slot])
+  @@index([teamId])
+}
+
+model MatchCycle {
+  standings  Standing[]
+  result     String?
+  matchId    String
+  number     Int
+  match      Match      @relation(fields: [matchId], references: [id])
+  homeId     Int
+  awayId     Int
+  home       Team       @relation("home", fields: [homeId], references: [id])
+  away       Team       @relation("away", fields: [awayId], references: [id])
+  finishedAt DateTime?  @db.Timestamptz
+  innings    Innings[]
+
+  @@id([matchId, number])
+}
+
+model Innings {
+  matchId    String
+  cycle      Int
+  number     Int
+  game       MatchCycle      @relation(fields: [matchId, cycle], references: [matchId, number])
+  runs       Int             @default(0)
+  wickets    Int             @default(0)
+  legalBalls Int             @default(0)
+  overs      Over[]
+  batting    BattingStats[]
+  bowling    BowlingStats[]
+  summary    InningsSummary?
+
+  @@id([matchId, cycle, number])
+}
+
+model Over {
+  voidedAt    DateTime?    @db.Timestamptz
+  finalRuns   Int?
+  matchId     String
+  cycle       Int
+  innings     Int
+  number      Int
+  parent      Innings      @relation(fields: [matchId, cycle, innings], references: [matchId, cycle, number])
+  lockedAt    DateTime?    @db.Timestamptz
+  settledAt   DateTime?    @db.Timestamptz
+  balls       Ball[]
+  predictions Prediction[]
+
+  @@id([matchId, cycle, innings, number])
+}
+
+model Ball {
+  pushes           PushJob[]
+  commentarySource String?
+  matchId          String
+  seq              BigInt
+  cycle            Int
+  innings          Int
+  over             Int
+  parent           Over      @relation(fields: [matchId, cycle, innings, over], references: [matchId, cycle, innings, number])
+  runs             Int
+  legal            Boolean
+  outcome          Json
+  commentary       String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+
+  @@id([matchId, seq])
+  @@index([matchId, cycle, innings, over])
+}
+
+model BattingStats {
+  matchId  String
+  cycle    Int
+  innings  Int
+  playerId Int
+  player   Player  @relation(fields: [playerId], references: [id])
+  parent   Innings @relation(fields: [matchId, cycle, innings], references: [matchId, cycle, number])
+  runs     Int     @default(0)
+  balls    Int     @default(0)
+  fours    Int     @default(0)
+  sixes    Int     @default(0)
+
+  @@id([matchId, cycle, innings, playerId])
+  @@index([playerId])
+}
+
+model BowlingStats {
+  matchId  String
+  cycle    Int
+  innings  Int
+  playerId Int
+  player   Player  @relation(fields: [playerId], references: [id])
+  parent   Innings @relation(fields: [matchId, cycle, innings], references: [matchId, cycle, number])
+  runs     Int     @default(0)
+  balls    Int     @default(0)
+  wickets  Int     @default(0)
+
+  @@id([matchId, cycle, innings, playerId])
+  @@index([playerId])
+}
+
+model Prediction {
+  matchId String
+  cycle   Int
+  innings Int
+  over    Int
+  userId  String @db.Uuid
+  user    User   @relation(fields: [userId], references: [id])
+  parent  Over   @relation(fields: [matchId, cycle, innings, over], references: [matchId, cycle, innings, number])
+  bucket  String
+  points  Int?
+
+  @@id([matchId, cycle, innings, over, userId])
+  @@index([matchId, cycle, userId, points])
+}
+
+model ChatMessage {
+  id        BigInt   @id @default(autoincrement())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  text      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([matchId, id])
+}
+
+model InningsSummary {
+  source     String   @default("fallback")
+  matchId    String
+  cycle      Int
+  innings    Int
+  parent     Innings  @relation(fields: [matchId, cycle, innings], references: [matchId, cycle, number])
+  highlights String[]
+
+  @@id([matchId, cycle, innings])
+}
+
+model OutboxEvent {
+  leaseUntil  DateTime? @db.Timestamptz
+  leaseId     String?   @db.Uuid
+  id          String    @id
+  payload     Json
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  publishedAt DateTime? @db.Timestamptz
+
+  @@index([publishedAt, createdAt])
+}
+
+model PushSubscription {
+  afterSeq BigInt    @default(0)
+  jobs     PushJob[]
+  endpoint String    @id
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id])
+  keys     Json
+
+  @@index([userId])
+}
+
+model Standing {
+  matchId  String
+  cycle    Int
+  userId   String     @db.Uuid
+  user     User       @relation(fields: [userId], references: [id])
+  game     MatchCycle @relation(fields: [matchId, cycle], references: [matchId, number])
+  points   Int
+  attempts Int
+  correct  Int
+
+  @@id([matchId, cycle, userId])
+  @@index([matchId, cycle, points(sort: Desc), correct(sort: Desc), attempts, userId], map: "standing_rank")
+}
+
+model PushJob {
+  endpoint     String
+  subscription PushSubscription @relation(fields: [endpoint], references: [endpoint], onDelete: Cascade, onUpdate: NoAction)
+  matchId      String
+  seq          BigInt
+  ball         Ball             @relation(fields: [matchId, seq], references: [matchId, seq], onDelete: NoAction, onUpdate: NoAction)
+  attempts     Int              @default(0)
+  nextTry      DateTime         @default(now()) @db.Timestamptz
+  finishedAt   DateTime?        @db.Timestamptz
+
+  @@id([endpoint, matchId, seq])
+  @@index([nextTry])
+}
+
+model OperationalSample {
+  id        String   @id
+  data      Json
+  updatedAt DateTime @default(now()) @db.Timestamptz
+}

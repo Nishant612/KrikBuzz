@@ -1,0 +1,6 @@
+$ node --env-file=.env apps/api/test/predictions-check.mjs
+PASS 32 duplicate POSTs: one accepted, 31 conflicts. 60 concurrent distinct submissions accepted.
+PASS eight queued submissions rejected at the opening wide
+PASS rollback, 24 repeat settlements, live top 10, 63 ranks, 10/3/0 scoring and tie ordering
+PASS submission wins the reverse race; simulator defers before no-ball
+PASS opening no-ball, partial chase, void over, cycle rollover and stale rejection

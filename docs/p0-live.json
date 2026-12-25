@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-25T10:30:34.914Z",
+  "startExclusive": 1674,
+  "endInclusive": 1694,
+  "clients": 50,
+  "sequenceErrors": 0,
+  "liveFrames": 1000,
+  "clockRoundtripMs": 185,
+  "estimatedP95Ms": 140,
+  "estimatedMaxMs": 162,
+  "aboveOneSecond": 0,
+  "meanGapMs": 1557,
+  "maxGapMs": 1576,
+  "aboveThreeSeconds": 0
+}

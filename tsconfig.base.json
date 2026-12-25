@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "composite": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noEmitOnError": true
+  }
+}

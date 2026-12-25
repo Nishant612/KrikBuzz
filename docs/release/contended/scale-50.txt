@@ -1,0 +1,18 @@
+$ node --env-file=.env apps/api/test/scale.mjs "50"
+Elected 18684 backend 6201
+file:///<repo>/apps/api/test/scale.mjs:52
+    if (Date.now() > end) throw Error("Timeout: " + label);
+                                ^
+
+Error: Timeout: synchronized client
+    at until (file:///<repo>/apps/api/test/scale.mjs:52:33)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:597:9)
+    at process.processTimers (node:internal/timers:571:7)
+    at async open (file:///<repo>/apps/api/test/scale.mjs:139:3)
+    at async Promise.all (index 3)
+    at async file:///<repo>/apps/api/test/scale.mjs:203:3
+
+Node.js v24.19.0
+[ELIFECYCLE] Command failed with exit code 1.
+

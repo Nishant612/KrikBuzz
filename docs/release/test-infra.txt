@@ -1,0 +1,2 @@
+$ node --env-file-if-exists=.env apps/api/dist/probe.js
+PostgreSQL SELECT 1 and Redis PING passed

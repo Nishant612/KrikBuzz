@@ -1,0 +1,10 @@
+$ node --env-file=.env apps/api/test/auth-check.mjs
+PASS infrastructure
+PASS input validation and role escalation
+PASS concurrent signup, normalization, duplicate and hash
+PASS login, public projection and wrong credentials
+PASS missing, malformed, expired and invalid signatures
+PASS fan denied even with a signed admin claim
+PASS real seeded admin login and durable request
+PASS Redis rate limit and retry hint
+PASS deleted user token revocation

@@ -1,0 +1,94 @@
+{
+  "timestamp": "2026-12-24T11:35:58.406Z",
+  "platform": "win32",
+  "node": "v24.19.0",
+  "clients": 100,
+  "gateways": [
+    {
+      "pid": 4032,
+      "port": 62001,
+      "initialConnections": 50,
+      "latencyMs": {
+        "samples": 1250,
+        "min": 57,
+        "median": 118,
+        "p95": 366,
+        "max": 390
+      }
+    },
+    {
+      "pid": 15048,
+      "port": 62002,
+      "initialConnections": 50,
+      "latencyMs": {
+        "samples": 1250,
+        "min": 46,
+        "median": 109,
+        "p95": 325,
+        "max": 360
+      }
+    }
+  ],
+  "simulatorIntervalMs": 500,
+  "firstWriter": 4032,
+  "secondWriter": 15048,
+  "firstSequenceAfterTakeover": 26,
+  "takeoverMs": 539,
+  "leaderLockCheckedInDatabase": true,
+  "redis": {
+    "firstOfflineSeq": 11,
+    "unpublishedBalls": 4,
+    "recovered": 4,
+    "readiness": [
+      200,
+      503,
+      200
+    ],
+    "commonSideEventIds": [
+      "demo:1:1:1:prediction_locked",
+      "demo:1:1:2:prediction_open",
+      "demo:1:1:2:prediction_locked",
+      "demo:1:1:3:prediction_open",
+      "demo:1:1:4:prediction_locked",
+      "demo:1:1:5:prediction_open",
+      "demo:1:1:5:prediction_locked",
+      "demo:1:1:6:prediction_open"
+    ],
+    "postRecoveryIds": [
+      "demo:1:1:4:prediction_locked",
+      "demo:1:1:5:prediction_open",
+      "demo:1:1:5:prediction_locked",
+      "demo:1:1:6:prediction_open"
+    ],
+    "offlineLatencyMs": {
+      "samples": 400,
+      "min": 62,
+      "median": 228,
+      "p95": 385,
+      "max": 390
+    }
+  },
+  "crossGatewayReconnects": 50,
+  "replayedThroughReconnect": 200,
+  "deliveries": 33,
+  "expected": 3300,
+  "verifiedAgainstPostgres": 3300,
+  "missing": 0,
+  "duplicates": 0,
+  "outOfOrder": 0,
+  "liveLatencyMs": {
+    "samples": 2500,
+    "min": 46,
+    "median": 113,
+    "p95": 357,
+    "max": 390
+  },
+  "survivorLatencyMs": {
+    "samples": 400,
+    "min": 77,
+    "median": 107,
+    "p95": 159,
+    "max": 163
+  },
+  "drainedWith1012": 100
+}

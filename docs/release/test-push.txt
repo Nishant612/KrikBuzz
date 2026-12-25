@@ -1,0 +1,3 @@
+$ node --env-file=.env apps/api/test/push-check.mjs
+PASS authorization, ownership, invalid destinations, opt-in cursor, VAPID signing, encryption and six competing workers
+PASS bounded retries, expired subscription cleanup, unsubscribe and cascading job removal

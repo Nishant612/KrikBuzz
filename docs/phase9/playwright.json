@@ -1,0 +1,58 @@
+{
+  "browser": "Playwright Chromium",
+  "stats": {
+    "startTime": "2026-12-24T11:57:42.391Z",
+    "duration": 38948.041,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "test": "score advances over native socket, pause, resume and desktop accessibility",
+      "status": "passed",
+      "durationMs": 2854
+    },
+    {
+      "test": "signup, prediction, settlement, sign out, login, chat and grounded Ask",
+      "status": "passed",
+      "durationMs": 4231
+    },
+    {
+      "test": "unavailable API, retry, offline snapshot and reconnect",
+      "status": "passed",
+      "durationMs": 2490
+    },
+    {
+      "test": "mobile routes, keyboard, recap, scorecard and narrow widths",
+      "status": "passed",
+      "durationMs": 14104
+    },
+    {
+      "test": "installed shell reloads offline, restores public card and resumes at its saved sequence",
+      "status": "passed",
+      "durationMs": 2665
+    },
+    {
+      "test": "voice needs explicit submission, supports edit, stop, cancel, denial and read aloud",
+      "status": "passed",
+      "durationMs": 1571
+    },
+    {
+      "test": "unsupported recognition leaves typed Ask available",
+      "status": "passed",
+      "durationMs": 1103
+    },
+    {
+      "test": "real service worker deduplicates concurrent wicket events and handles clicks",
+      "status": "passed",
+      "durationMs": 869
+    },
+    {
+      "test": "permission is opt-in, alerts register and unsubscribe through the API",
+      "status": "passed",
+      "durationMs": 1799
+    }
+  ]
+}

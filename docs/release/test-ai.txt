@@ -1,0 +1,4 @@
+$ node --env-file=.env apps/api/test/ai-check.mjs
+PASS live balls precede deferred commentary, history, grounding, refusal and timeout
+PASS three attempts, fallback source, missed work recovered after restart
+PASS one commentary event per ball 123 three verified highlights, idempotency, Ask rate limit

@@ -1,0 +1,32 @@
+{
+  "name": "@krikbuzz/api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@krikbuzz/shared": "workspace:*",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@types/cors": "^2.8.19",
+    "bullmq": "^6.9.1",
+    "cors": "^2.8.6",
+    "express": "^5.1",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "pg": "^8",
+    "pino": "^10",
+    "redis": "^5",
+    "web-push": "^4.0.0",
+    "ws": "^8.23.4",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/pg": "^8",
+    "@types/supertest": "^6",
+    "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.2",
+    "fake-indexeddb": "^6.2.9",
+    "supertest": "^7"
+  }
+}

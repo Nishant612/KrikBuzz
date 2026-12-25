@@ -1,0 +1,56 @@
+$ pnpm db:generate && pnpm lint && pnpm typecheck && pnpm test && tsc -b && pnpm --filter @krikbuzz/web build
+$ prisma generate
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (7.10.1) to .\apps\api\src\generated in 614ms
+
+$ eslint apps packages
+$ tsc -b --force && tsc -p apps/api/tsconfig.test.json
+$ vitest run
+
+ RUN  v4.1.12 <repo>
+
+
+ Test Files  7 passed (7)
+      Tests  66 passed (66)
+   Start at  18:11:41
+   Duration  5.10s (transform 2.04s, setup 0ms, import 9.42s, tests 4.79s, environment 2ms)
+
+$ vite build
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 3705 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                                                   0.13 kB
+dist/manifest.webmanifest                                            0.32 kB
+dist/index.html                                                      0.93 kB │ gzip:   0.45 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DhIzd8Tb.woff     6.09 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DYeBwlKR.woff2    7.63 kB
+dist/assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2            8.38 kB
+dist/assets/manrope-greek-wght-normal-DYTlBpHj.woff2                 9.26 kB
+dist/assets/barlow-condensed-latin-ext-700-normal-BIHFfxf0.woff     11.98 kB
+dist/assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2             14.35 kB
+dist/assets/barlow-condensed-latin-ext-700-normal-CwuXbfVR.woff2    14.64 kB
+dist/assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2            15.16 kB
+dist/assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff         18.82 kB
+dist/assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2        22.44 kB
+dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2                24.53 kB
+dist/assets/index-B1paydC7.css                                      23.82 kB │ gzip:   9.22 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js                             0.77 kB │ gzip:   0.44 kB
+dist/assets/motion-CFxvjl3f.js                                     152.88 kB │ gzip:  53.01 kB
+dist/assets/react-core-mKUwSNhJ.js                                 209.65 kB │ gzip:  65.30 kB
+dist/assets/index-kCU211p6.js                                      294.22 kB │ gzip:  94.32 kB
+dist/assets/chart-B1lHvWq6.js                                      404.47 kB │ gzip: 115.06 kB
+
+✓ built in 3.58s
+
+PWA v2.0.0
+mode      generateSW
+precache  26 entries (1228.06 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js
+
