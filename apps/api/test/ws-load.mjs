@@ -325,7 +325,19 @@ try {
   for (const s of wires) s.destroy();
   server.close();
   bridge.close();
-  await db.end();
-  await admin.query("DROP DATABASE " + name + " WITH (FORCE)");
-  await admin.end();
+  try {
+    await db.end();
+    // PostgreSQL may still be closing sessions after the client pools drain.
+    // Let them disconnect normally so idle clients never receive SQLSTATE 57P01.
+    await until(async () => {
+      const { rowCount } = await admin.query(
+        "SELECT 1 FROM pg_stat_activity WHERE datname = $1 LIMIT 1",
+        [name],
+      );
+      return rowCount === 0;
+    }, "WebSocket test database connections to close");
+    await admin.query("DROP DATABASE " + name);
+  } finally {
+    await admin.end();
+  }
 }
