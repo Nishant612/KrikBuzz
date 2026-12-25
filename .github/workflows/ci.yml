@@ -8,12 +8,27 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+    
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+    
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
         with:
           node-version: 24
-      - uses: pnpm/action-setup@v5
-      - run: pnpm install --frozen-lockfile
-      - run: node scripts/setup.mjs --ci
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+    
+      - name: Verify environment
+        run: |
+          node --version
+          pnpm --version
+    
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+    
+      - name: Generate CI environment
+        run: node scripts/setup.mjs --ci
       - run: docker compose config -q && docker compose up -d --wait
       - run: pnpm check
       - run: pnpm check:phase1
