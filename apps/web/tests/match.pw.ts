@@ -52,10 +52,13 @@ test("signup, prediction, settlement, sign out, login, chat and grounded Ask", a
   await button(page, "Sign in").click();
   await button(page, "Create account").click();
   await page.getByLabel("Display name").fill("Boundary Fan");
-  const credentials = async () => {
-    await page.getByLabel("Email").fill("fan@example.test");
-    await page.getByLabel("Password").fill("Browser-test-784");
-  };
+  const email = `fan-${Date.now()}@example.com`;
+const password = "Browser-test-784!";
+
+const credentials = async () => {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+};
   await page
   .getByRole("dialog")
   .getByRole("button", {
