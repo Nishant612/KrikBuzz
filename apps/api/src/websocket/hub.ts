@@ -70,6 +70,9 @@ export function gateway(server: Server, config: Config, log: Logger) {
       )
         return;
       recent.add(parsed.data.eventId);
+      // A replay must read the completed commentary from PostgreSQL.
+      if (parsed.data.type === "commentary")
+        committed.delete(parsed.data.ballSeq);
       if (recent.size > 2048) recent.delete(recent.values().next().value!);
       const frame = JSON.stringify(parsed.data);
       for (const socket of peers.keys())

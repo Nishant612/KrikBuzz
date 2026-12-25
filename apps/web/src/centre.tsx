@@ -305,7 +305,7 @@ export function Centre({
                       : "No-ball"}
                   {b.commentarySource
                     ? " · " +
-                      (b.commentarySource === "ai" ? "AI-selected" : "Fallback")
+                      (b.commentarySource === "ai" ? "AI commentary" : "Fallback")
                     : ""}
                 </small>
               </div>

@@ -36,6 +36,7 @@ async function launch() {
       DATABASE_URL: url.href,
       DIRECT_URL: url.href,
       SIMULATOR_ENABLED: "true",
+      GROQ_FREE_ENABLED:"false", AI_FAILOVER:"false", AI_PROVIDER:"groq",
       SIMULATOR_INTERVAL_MS: "3000",
       LOG_LEVEL: "error",
     },

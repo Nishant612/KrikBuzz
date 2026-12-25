@@ -1,7 +1,6 @@
 import { cachedModerator } from "./ai/moderated-cache.js";
 import { heartbeat, operations } from "./operations.js";
 import { attachPush } from "./push.js";
-import { groq } from "./ai/groq.js";
 import { provider } from "./ai/provider.js";
 import { attachAI } from "./ai/routes.js";
 import { attachChat } from "./chat/routes.js";
@@ -41,15 +40,14 @@ const log = pino({
 });
 const infra = infrastructure(config);
 const db = database(config.DATABASE_URL);
-const ai = provider(config);
-const warm = () =>
-  void ai
-    .generate("commentary", [], [])
-    .catch(() => log.warn("Using local commentary"));
-const warmTimer = setInterval(warm, 60000).unref();
-if (config.SIMULATOR_ENABLED && config.GROQ_FREE_ENABLED) warm();
-else clearInterval(warmTimer);
-const cricket = simulator(config, log, ai.tone);
+const ai = provider(config, log);
+// An absent tone leaves the row pending for the worker. Offline demos still
+// produce a labelled local call immediately when both providers are disabled.
+const useWorker =
+  config.GROQ_FREE_ENABLED ||
+  config.AI_PROVIDER === "gemini" ||
+  config.AI_FAILOVER;
+const cricket = simulator(config, log, useWorker ? undefined : () => undefined);
 const auth = accounts(db, config);
 attachPush(cricket.router, cricket.pool, auth, config);
 attachPredictions(cricket.router, cricket.pool, auth);
@@ -57,18 +55,12 @@ attachPredictions(cricket.router, cricket.pool, auth);
 attachAI(cricket.router, cricket.pool, ai.generate, (ip) =>
   infra.limit("ask:" + ip),
 );
-const moderate = groq(config);
-if (!config.GROQ_FREE_ENABLED || !config.GROQ_API_KEY)
-  log.warn("Groq disabled. Chat posts will fail closed.");
 attachChat(
   cricket.router,
   cricket.pool,
   auth,
   infra.chatLimit,
-  cachedModerator(async (text) => {
-    await ai.permit("chat");
-    return moderate(text);
-  }),
+  cachedModerator(ai.moderate),
   log,
 );
 operations(
@@ -101,7 +93,6 @@ function stop() {
   stopping = true;
   stopMetrics();
   const timer = setTimeout(() => process.exit(1), 10000).unref();
-  clearInterval(warmTimer);
   ai.close();
   const drain = sockets.close();
   server.close(async () => {

@@ -18,3 +18,7 @@ COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=compile /srv/apps/web/dist /srv/site
 
 
+# Default single-service image for Render. Compose selects edge/backend explicitly.
+FROM backend AS hosted
+EXPOSE 10000
+CMD ["node","apps/api/dist/hosted.js"]

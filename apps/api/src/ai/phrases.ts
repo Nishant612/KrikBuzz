@@ -19,7 +19,7 @@ export type Delivery = {
   endInnings: boolean;
 };
 // Derive the situation from this delivery, never from the current match head.
-function situation(ball: Delivery) {
+export function situation(ball: Delivery) {
   const {
     score,
     legalBalls,
@@ -61,7 +61,7 @@ function situation(ball: Delivery) {
   if (endOver) return "Over complete.";
   return "";
 }
-export function lines(ball: Delivery) {
+export function callsFor(ball: Delivery) {
   const {
     play: p,
     batter: { name: b },
@@ -135,12 +135,14 @@ export function lines(ball: Delivery) {
       "One leg bye added to the total.",
     ],
   };
+  return calls[p].map((text) => (ball.freeHit ? "Free hit. " : "") + text);
+}
+export function lines(ball: Delivery) {
   const score = ball.score + "/" + ball.wickets;
   const context = situation(ball);
-  const prefix = ball.freeHit ? "Free hit. " : "";
-  return calls[p].map((text, i) =>
+  return callsFor(ball).map((text, i) =>
     [
-      prefix + text,
+      text,
       context,
       score + (i === 1 ? " after " + overs(ball.legalBalls) + " overs." : "."),
     ]

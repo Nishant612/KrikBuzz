@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24T11:36:40.081Z",
+  "timestamp": "2026-12-25T13:06:01.241Z",
   "environment": "Local Node v24.19.0 / win32",
   "clients": 50,
   "deliveries": 21,
@@ -15,11 +15,11 @@
   "redisNotifications": 30,
   "redisRecovery": true,
   "latencyMs": {
-    "min": 55.29,
-    "median": 102.34,
-    "p95": 218.31,
-    "p99": 388.41,
-    "max": 389.12
+    "min": 53.44,
+    "median": 114.6,
+    "p95": 239.32,
+    "p99": 416.7,
+    "max": 417.53
   },
   "withinOneSecond": true
 }

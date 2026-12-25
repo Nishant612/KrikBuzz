@@ -1,3 +1,4 @@
+import { compose } from "./script.js";
 import type { Pool } from "pg";
 import { facts, fallbackIndex, lines, type Delivery } from "./phrases.js";
 import { choices, NoQuota, type Generate } from "./provider.js";
@@ -25,7 +26,7 @@ export async function discover(
       : null;
   }
   const { rows } = await pool.query(
-    `SELECT seq FROM "Ball" WHERE "matchId"='demo' AND commentary IS NULL AND "createdAt"<=now()-interval '2 seconds' ORDER BY seq LIMIT 12`,
+    `SELECT seq FROM "Ball" WHERE "matchId"='demo' AND commentary IS NULL ORDER BY seq LIMIT 12`,
   );
   return rows.length
     ? { kind, seqs: rows.map((row) => Number(row.seq)) }
@@ -53,13 +54,15 @@ export async function processWork(
       previous: r.previous,
     }));
     const options = balls.map(lines);
-    let selected: number[] | undefined;
+    let selected: string[] | undefined;
     try {
-      selected = choices(
-        await generate("commentary", options, balls),
-        balls.length,
-        2,
-      );
+      const result = await generate("commentary", options, balls);
+      if (result && typeof result === "object" && "lines" in result) {
+        selected = compose(balls, result.lines);
+      } else {
+        const indices = choices(result, balls.length, 2);
+        selected = options.map((o, i) => o[indices[i]!]!);
+      }
     } catch (e) {
       if (!(e instanceof NoQuota) && !lastAttempt)
         throw Error("Commentary retry");
@@ -67,7 +70,7 @@ export async function processWork(
     const source = selected ? "ai" : "fallback";
     const entries = balls.map((b, k) => ({
       seq: b.seq,
-      line: options[k]![selected?.[k] ?? fallbackIndex(b)],
+      line: selected?.[k] ?? options[k]![fallbackIndex(b)],
     }));
     await pool.query(
       `WITH changed AS (UPDATE "Ball" b SET commentary=i.line,"commentarySource"=$2

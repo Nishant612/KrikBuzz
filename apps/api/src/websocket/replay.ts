@@ -21,7 +21,7 @@ export function history(
   }
   async function read(after: number, until: number): Promise<Batch> {
     const { rows } = await pool.query(
-      `SELECT b.seq,b.outcome,r.payload AS reset FROM "Ball" b
+      `SELECT b.seq,b.outcome || jsonb_strip_nulls(jsonb_build_object('commentary',b.commentary,'commentarySource',b."commentarySource")) AS outcome,r.payload AS reset FROM "Ball" b
  LEFT JOIN "OutboxEvent" r ON r.id=b."matchId"||':'||b.seq::text||':match_reset'
  WHERE b."matchId"=$1 AND b.seq>$2 AND b.seq<=$3 ORDER BY b.seq LIMIT 128`,
       [match, after, until],

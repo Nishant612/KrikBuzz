@@ -131,7 +131,14 @@ export function Account() {
       ) : (
         <DialogTrigger className="primary">Sign in</DialogTrigger>
       )}
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(event) => {
+          if (!linkMode && !create) {
+            event.preventDefault();
+            setFocus("email");
+          }
+        }}
+      >
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>
           {create

@@ -14,7 +14,7 @@ const pool = new pg.Pool({
   statement_timeout: 5000,
 });
 pool.on("error", () => log.warn("Worker database unavailable"));
-const ai = provider(config);
+const ai = provider(config, log);
 const push = startPush(pool, config, log);
 const jobs = startQueue(pool, config, ai.generate, log);
 const stopMetrics = heartbeat(pool, "worker", log, () => ({

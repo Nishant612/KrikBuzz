@@ -12,7 +12,7 @@ import { paths } from "@krikbuzz/shared";
 export function simulator(
   config: Config,
   log: Logger,
-  tone: import("../ai/live.js").Tone = () => undefined,
+  tone?: import("../ai/live.js").Tone,
 ): {
   pool: pg.Pool;
   router: express.Router;
@@ -150,7 +150,7 @@ export function simulator(
     const {
       rows: [match],
     } = await pool.query(
-      `SELECT state,"lastSeq",(SELECT outcome FROM "Ball" WHERE "matchId"=$1 AND seq="Match"."lastSeq") AS latest,(SELECT min(seq) FROM "Ball" WHERE "matchId"=$1 AND cycle=coalesce(("Match".state->>'cycle')::int,1)) AS first_seq,(SELECT row_to_json(w) FROM (${windowSql}) w) AS window FROM "Match" WHERE id=$1`,
+      `SELECT state,"lastSeq",(SELECT outcome || jsonb_build_object('commentary',commentary,'commentarySource',"commentarySource") FROM "Ball" WHERE "matchId"=$1 AND seq="Match"."lastSeq") AS latest,(SELECT min(seq) FROM "Ball" WHERE "matchId"=$1 AND cycle=coalesce(("Match".state->>'cycle')::int,1)) AS first_seq,(SELECT row_to_json(w) FROM (${windowSql}) w) AS window FROM "Match" WHERE id=$1`,
       ["demo"],
     );
     res.json({

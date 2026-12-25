@@ -6,7 +6,20 @@ function registerPair(priv: string, pub: string) {
   pair.setPrivateKey(Buffer.from(priv, "base64url"));
   return pair.getPublicKey("base64url") === pub && /^[\w-]{43}$/.test(priv);
 }
+const budget = z.coerce.number().int().min(1).max(1000000);
 const schema = z.object({
+  AI_FAILOVER: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  AI_GROQ_RPM: budget.default(6),
+  AI_GEMINI_RPM: budget.default(5),
+  AI_GROQ_DAY: budget.default(85),
+  AI_GEMINI_DAY: budget.default(50),
+  AI_COMMENTARY_DAY: budget.default(40),
+  AI_ASK_DAY: budget.default(15),
+  AI_CHAT_DAY: budget.default(80),
+  AI_SUMMARY_DAY: budget.default(10),
   VAPID_PRIVATE_KEY: z.string().default(""),
   VAPID_PUBLIC_KEY: z.string().default(""),
   VAPID_SUBJECT: z.string().default(""),

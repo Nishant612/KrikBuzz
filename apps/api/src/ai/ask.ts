@@ -52,14 +52,17 @@ export async function classify(q: string, generate: Generate) {
   // A model may choose an approved tool, never its arguments or factual values.
   try {
     const choice = z
-      .strictObject({ intent: z.enum(tools) })
+      .strictObject({
+        intent: z.enum(tools),
+        vendor: z.enum(["groq", "gemini"]).optional(),
+      })
       .parse(await generate("ask", { question: q }));
     if (
       choice.intent === expected ||
       expected === "unsupported" ||
       choice.intent === "unsupported"
     )
-      return { tool: choice.intent, route: "groq" };
+      return { tool: choice.intent, route: choice.vendor ?? "groq" };
   } catch {
     /* Local parsing still supports the same bounded question set. */
   }

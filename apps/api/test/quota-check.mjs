@@ -12,10 +12,10 @@ async function take(task) {
   return client.eval(reserve, {
     keys: keys(task),
     arguments: [
-      String(caps[task]),
+      String(task === "commentary" ? 4 : caps[task]),
       randomUUID(),
       task === "chat" ? "6" : "4",
-      task === "styles" ? "85" : "81",
+      task === "commentary" ? "85" : "81",
     ],
   });
 }
@@ -29,12 +29,12 @@ try {
   assert.equal(await take("ask"), 1);
   assert.equal(await take("summary"), 0);
   await client.del(keys("chat")[0]);
-  for (let i = 0; i < 4; i++) assert.equal(await take("styles"), 1);
+  for (let i = 0; i < 4; i++) assert.equal(await take("commentary"), 1);
   await client.del(keys("chat")[0]);
-  assert.equal(await take("styles"), 0);
+  assert.equal(await take("commentary"), 0);
   assert.equal(await take("chat"), 0);
   console.log(
-    "PASS 80 distinct moderation reservations across simulated minutes, six per minute, four reserved style plans and 85 total",
+    "PASS 80 distinct moderation reservations across simulated minutes, six per minute, four reserved commentary calls and 85 total",
   );
 } finally {
   await client.del(keys("chat"));

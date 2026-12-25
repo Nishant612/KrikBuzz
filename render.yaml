@@ -20,6 +20,30 @@ services:
         value: "3000"
       - key: GROQ_FREE_ENABLED
         value: "true"
+      - key: AI_PROVIDER
+        value: groq
+      - key: AI_FAILOVER
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: AI_GROQ_DAY
+        value: "35000"
+      - key: AI_GROQ_RPM
+        value: "30"
+      - key: AI_GEMINI_DAY
+        value: "100"
+      - key: AI_GEMINI_RPM
+        value: "5"
+      - key: AI_COMMENTARY_DAY
+        value: "32000"
+      - key: AI_SUMMARY_DAY
+        value: "400"
+      - key: AI_ASK_DAY
+        value: "600"
+      - key: AI_CHAT_DAY
+        value: "2000"
       - key: ADMIN_EMAIL
         sync: false
       - key: DATABASE_URL

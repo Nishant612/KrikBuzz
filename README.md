@@ -8,7 +8,7 @@
 
 [Mobile preview](docs/phase7/mobile.png) · [Demo walkthrough](docs/DEMO.md) · [API contract](docs/API_CONTRACT.md)
 
-Krikbuzz simulates the **Harbour Hawks vs Valley Comets**. The match runs even when nobody is watching. Each delivery has a permanent sequence number, so a fan arriving late or returning after a network drop can catch up. PostgreSQL stores the score, Redis signals changes, and a separate worker adds commentary after the ball is committed.
+Krikbuzz simulates the **Harbour Hawks vs Valley Comets**. The simulator runs continuously while the host is awake. Each delivery has a permanent sequence number, so a fan arriving late or returning after a network drop can catch up. PostgreSQL stores the score, Redis signals changes, and a separate worker adds commentary after the ball is committed.
 
 | What you can do | Where to start |
 | --- | --- |
@@ -19,6 +19,8 @@ Krikbuzz simulates the **Harbour Hawks vs Valley Comets**. The match runs even w
 | Run gateways, inspect operations and manage access | [Deployment](docs/DEPLOYMENT.md) · [Account setup](docs/PROVIDERS.md) |
 
 ## Free deployment
+
+[Submission checks and Render Docker instructions](docs/SUBMISSION.md)
 
 [Deploy the web app, WebSocket API and worker together](docs/FREE_HOSTING.md) using the included Render Blueprint. Upload the repository without .env or local logs.
 
@@ -57,7 +59,7 @@ pnpm db:seed
 | Terminal | Command | Purpose |
 | --- | --- | --- |
 | 1 | `pnpm start` | HTTP API, WebSockets and simulator |
-| 2 | `pnpm worker` | Legacy commentary recovery, innings recaps and push jobs |
+| 2 | `pnpm worker` | Per-delivery commentary, innings recaps and push jobs |
 | 3 | `pnpm web` | React development server |
 
 Open [localhost:5173](http://localhost:5173). Check [health](http://localhost:4000/api/health) for the process and [readiness](http://localhost:4000/api/ready) for its dependencies. Stop each process with Ctrl+C. Run `pnpm build` and restart the affected process after backend changes.
@@ -75,9 +77,9 @@ flowchart LR
     PG -->|Committed outbox| Relay["Outbox relay"]
     Relay -->|Wake-up signals| Redis[("Redis")]
     Redis -->|Pub/Sub| API
-    Worker["BullMQ worker"] <-->|Recaps and legacy backfill| PG
+    Worker["BullMQ worker"] <-->|Commentary and recaps| PG
     Worker <-->|Jobs and quotas| Redis
-    Worker <-->|Recaps| Model["Groq"]
+    Worker <-->|Commentary and recaps| Model["Groq / Gemini"]
     API <-->|Background tone selection| Model
 ```
 
@@ -92,7 +94,7 @@ Suppose a fan last applied delivery **417**. The match reaches **421** while the
 1. The [feed client](packages/shared/src/feed.ts) reconnects with `/ws?matchId=demo&since=417&sync=1`. Retries use randomized backoff. A fresh page starts with the HTTP snapshot’s `lastSeq`.
 2. The [gateway](apps/api/src/websocket/hub.ts) registers the socket and reads the committed head. [Replay](apps/api/src/websocket/replay.ts) fetches **418, 419, 420, 421** in sequence from PostgreSQL, up to 128 deliveries per page.
 3. If **422** arrives during replay, the gateway raises the target. The same ordered loop sends it after 421. The browser ignores duplicates and reconnects on a gap. It marks the connection live only when `synced.through` matches its cursor.
-4. Redis wakes gateways quickly. A 350 ms database check also catches missed notifications. Live balls carry their own commentary. The HTTP snapshot also includes the same latest delivery, so the score and its line render together even while earlier history loads.
+4. Redis wakes gateways quickly. A 350 ms database check also catches missed notifications. Commentary arrives separately after validation. HTTP snapshots and history include completed lines.
 
 A slow socket gets its own backpressure handling. Above 256 KiB buffered, the gateway pauses that peer. If the buffer stays high for about two seconds it closes the connection with code 1013 so the fan can resume later.
 
@@ -104,17 +106,17 @@ At **154/6**, chasing **158**, the difference between a dot and a boundary is th
 >
 > Four! Mira finds the rope! That wins it! The chase is over. 158/6 after 20.0 overs.
 
-The model sets two tone choices for each of 19 cricket situations. The worker reuses that guide for six hours, composing a fresh factual line for every delivery. The server supplies every statistic.
+For each new delivery the worker asks the model to compose one line from verified clauses. It can batch multiple deliveries in one request.
 
 | Feature | Model can choose | Server controls |
 | --- | --- | --- |
-| Ball commentary | Primary and alternate tones for each situation | Batter, bowler, outcome, score, target, balls remaining and match result |
+| Ball commentary | A lead, a delivery call and a score ending | Batter, bowler, outcome, score, target, balls remaining and match result |
 | Innings recap | Two distinct highlights | Final score and facts computed from the completed innings |
 | Ask the Match | An approved question category | Query parameters, read-only match snapshot, calculations and answer text |
 
-The [commentary builder](apps/api/src/ai/phrases.ts) uses the previous ball from the same innings and the first-innings total from the same cycle. The [style validator](apps/api/src/ai/style.ts) checks every primary and alternate pair. The [live renderer](apps/api/src/ai/live.ts) uses a cached tone or immediately chooses a local line. Only a validated index from 0 to 2 can select a phrase. Extra fields, prose, missing selections and invalid indexes fail validation. No model-generated text goes directly into the scorebook.
+The [validator](apps/api/src/ai/script.ts) checks each line against the exact clauses for its delivery. Missing, invented or mismatched facts fail validation. The model never writes to the scorebook.
 
-The worker retries legacy unannotated deliveries up to three times. New deliveries never wait for the model or queue. The pooled simulator targets 2.82 seconds per delivery to allow time for database and network variation within the three-second goal. The model can still choose an awkward tone or misclassify a question. The [question router](apps/api/src/ai/ask.ts) narrows that risk with rules and refuses unsupported requests.
+The worker retries transient failures on unannotated deliveries up to three times. New deliveries never wait for the model or queue. The pooled simulator targets 2.82 seconds per delivery to allow time for database and network variation within the three-second goal. The model can still choose an awkward tone or misclassify a question. The [question router](apps/api/src/ai/ask.ts) narrows that risk with rules and refuses unsupported requests.
 
 ### What breaks first at 100,000 fans?
 

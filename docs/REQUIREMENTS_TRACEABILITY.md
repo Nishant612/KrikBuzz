@@ -1,6 +1,8 @@
 # Requirement tracking
 
-[Current M1–M7 retest, free-tier limits and cloud timing](P0_VERIFICATION.md)
+[Submission verification](SUBMISSION.md)
+
+[Earlier M1–M7 retest, free-tier limits and cloud timing](P0_VERIFICATION.md)
 
 |Scope|Status|Implementation and evidence|
 |---|---|---|
