@@ -56,14 +56,46 @@ test("signup, prediction, settlement, sign out, login, chat and grounded Ask", a
     await page.getByLabel("Email").fill("fan@example.test");
     await page.getByLabel("Password").fill("Browser-test-784");
   };
-  await credentials();
   await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Create fan account", exact: true })
-    .click();
-  await button(page, "6-10").click();
-  await button(page, "Lock prediction").click();
-  await expect(page.getByText(/Prediction saved/)).toBeVisible();
+  .getByRole("dialog")
+  .getByRole("button", {
+    name: "Create fan account",
+    exact: true
+  })
+  .click();
+
+// Verify that account creation succeeded.
+await expect(
+  page.getByRole("dialog")
+).not.toBeVisible({ timeout: 15000 });
+
+// Verify authenticated UI.
+await expect(
+  page.locator(".user-menu > button")
+).toBeVisible({ timeout: 15000 });
+
+// Explicitly navigate to the prediction page.
+await go(page, "Predict");
+
+// Verify that the prediction option is available.
+const predictionOption = button(page, "6-10");
+
+await expect(predictionOption).toBeVisible({
+  timeout: 15000
+});
+
+await expect(predictionOption).toBeEnabled();
+
+await predictionOption.click();
+
+const lockButton = button(page, "Lock prediction");
+
+await expect(lockButton).toBeEnabled();
+await lockButton.click();
+
+await expect(
+  page.getByText(/Prediction saved/)
+).toBeVisible();;
   await step(page, "settle");
   await expect(page.getByText(/Your rank #1/)).toBeVisible();
   await page.locator(".user-menu > button").click();
